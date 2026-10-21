@@ -1,0 +1,73 @@
+package org.example.service;
+
+import org.example.Entities.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class DeliveryServiceTest {
+
+    private DeliveryService deliveryService;
+    private MockNotificationService mockNotificationService;
+    private Order order;
+    private List<Driver> drivers;
+
+    @BeforeEach
+    public void setUp() {
+        mockNotificationService = new MockNotificationService();
+        DriverSelectionStrategy nearestStrategy = new NearestDriverStrategy();
+        deliveryService = new DeliveryService(nearestStrategy, mockNotificationService);
+
+        Restaurant restaurant = new Restaurant("Rest1", true);
+        order = new Order("ORD-001", restaurant, "Rafidia");
+
+        drivers = new ArrayList<>();
+        drivers.add(new Driver("D1", "Ahmad", 2.5, 4.5));
+        drivers.add(new Driver("D2", "Mohammad", 1.0, 4.8));
+    }
+
+    @Test
+      public void testAssignDriverSuccess() {
+        boolean result = deliveryService.assignDriverToOrder(order, drivers);
+
+        assertTrue(result);
+        assertNotNull(order.getAssignedDriver());
+        assertEquals("D2", order.getAssignedDriver().getId());
+        assertEquals(DriverStatus.BUSY, order.getAssignedDriver().getStatus());
+        assertTrue(mockNotificationService.wasMessageSent("Driver"));
+    }
+
+    @Test
+    public void testAssignDriverNoAvailableDrivers() {
+        for (Driver d : drivers) {
+            d.setStatus(DriverStatus.BUSY);
+        }
+
+        boolean result = deliveryService.assignDriverToOrder(order, drivers);
+
+        assertFalse(result);
+        assertNull(order.getAssignedDriver());
+    }
+
+    @Test
+    public void testFastestDriverStrategy() {
+        deliveryService.setSelectionStrategy(new FastestDriverStrategy());
+
+        boolean result = deliveryService.assignDriverToOrder(order, drivers);
+
+        assertTrue(result);
+        assertEquals("D2", order.getAssignedDriver().getId());
+    }
+
+    @Test
+    public void testUpdateOrderStatus() {
+        deliveryService.updateOrderStatus(order, OrderStatus.preparing);
+
+        assertEquals(OrderStatus.preparing, order.getStatus());
+        assertTrue(mockNotificationService.wasMessageSent("Order status changed"));
+    }
+}
