@@ -65,9 +65,9 @@ public class DeliveryServiceTest {
 
     @Test
     public void testUpdateOrderStatus() {
-        deliveryService.updateOrderStatus(order, OrderStatus.PREPARING);
+        deliveryService.updateOrderStatus(order, OrderStatus.CONFIRMED);
 
-        assertEquals(OrderStatus.PREPARING, order.getStatus());
+        assertEquals(OrderStatus.CONFIRMED, order.getStatus());
         assertTrue(mockNotificationService.wasMessageSent("Order status changed"));
     }
 }

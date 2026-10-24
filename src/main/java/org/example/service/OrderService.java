@@ -53,7 +53,7 @@ public class OrderService {
         }
 
 
-        newOrder.setStatus(OrderStatus.PENDING);
+
         orders.add(newOrder);
 
         return newOrder;
@@ -67,7 +67,7 @@ public class OrderService {
 
 
         if (order.getStatus() == OrderStatus.PENDING) {
-            order.setStatus(OrderStatus.CANCELLED);
+            order.changeStatus(OrderStatus.CANCELLED);
             return true;
         }
 

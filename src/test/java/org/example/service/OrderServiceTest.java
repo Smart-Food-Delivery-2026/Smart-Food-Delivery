@@ -115,7 +115,8 @@ class OrderServiceTest {
         List<OrderItem> items = new ArrayList<>();
         items.add(new OrderItem(validItem, 2));
         Order order = orderService.placeOrder("ORD-007", restaurant, items, "Nablus - Rafidia", 10.0, validZones);
-        order.setStatus(OrderStatus.PREPARING);
+        order.changeStatus(OrderStatus.CONFIRMED);
+        order.changeStatus(OrderStatus.PREPARING);
 
         boolean isCancelled = orderService.cancelOrder(order);
         assertFalse(isCancelled);

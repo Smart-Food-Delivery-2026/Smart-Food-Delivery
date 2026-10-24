@@ -51,7 +51,7 @@ public class DeliveryService {
     }
 
     public void updateOrderStatus(Order order, OrderStatus newStatus) {
-        order.setStatus(newStatus);
+        order.changeStatus(newStatus);
 
         if (notificationService != null) {
             notificationService.sendNotification("Order#" + order.getOrderId(), "Order status changed to: " + newStatus);
