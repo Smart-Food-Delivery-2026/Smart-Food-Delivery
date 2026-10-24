@@ -17,7 +17,7 @@ public class Order {
         this.restaurant = restaurant;
         this.deliveryAddress = deliveryAddress;
         this.items = new ArrayList<>();
-        this.status = OrderStatus.pending;
+        this.status = OrderStatus.PENDING;
     }
 
     public void addItem(OrderItem item) {
