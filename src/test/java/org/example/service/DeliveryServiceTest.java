@@ -52,6 +52,15 @@ public class DeliveryServiceTest {
         assertFalse(result);
         assertNull(order.getAssignedDriver());
     }
+    @Test
+    public void testAssignDriverToCancelledOrder_ShouldThrowAndKeepDriverAvailable() {
+        order.changeStatus(OrderStatus.CANCELLED);
+        assertThrows(IllegalStateException.class,() -> deliveryService.assignDriverToOrder(order, drivers));
+
+        for (Driver d : drivers) {
+            assertEquals(DriverStatus.AVAILABLE, d.getStatus());
+        }
+    }
 
     @Test
     public void testFastestDriverStrategy() {
