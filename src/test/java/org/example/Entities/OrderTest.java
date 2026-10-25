@@ -65,11 +65,34 @@ class OrderTest {
         assertThrows(IllegalStateException.class, () -> order.setAssignedDriver(driver));
     }
 
-    // اختياري: يحتاج ensureModifiable بـ Order
     @Test
     void cancelledOrder_ShouldNotAcceptNewItems() {
         order.changeStatus(OrderStatus.CANCELLED);
         OrderItem item = new OrderItem(new MenuItem("Pizza", 10.0, true), 1);
         assertThrows(IllegalStateException.class, () -> order.addItem(item));
+    }
+
+    @Test
+    void newOrder_ShouldHaveZeroDistance() {
+        assertEquals(0.0, order.getDeliveryDistanceKm(), 0.001);
+    }
+
+    @Test
+    void setDeliveryDistance_ShouldStoreValue() {
+        order.setDeliveryDistanceKm(4.5);
+        assertEquals(4.5, order.getDeliveryDistanceKm(), 0.001);
+    }
+
+    @Test
+    void negativeDistance_ShouldThrowAndKeepOldValue() {
+        order.setDeliveryDistanceKm(3.0);
+        assertThrows(IllegalArgumentException.class, () -> order.setDeliveryDistanceKm(-1));
+        assertEquals(3.0, order.getDeliveryDistanceKm(), 0.001);
+    }
+
+    @Test
+    void deliveredOrder_ShouldNotChangeDistance() {
+        moveToDelivered(order);
+        assertThrows(IllegalStateException.class, () -> order.setDeliveryDistanceKm(5.0));
     }
 }
