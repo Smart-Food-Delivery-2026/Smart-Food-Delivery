@@ -11,6 +11,7 @@ public class Order {
     private OrderStatus status;
     private String deliveryAddress;
     private Driver assignedDriver;
+    private double deliveryDistanceKm;
 
     public Order(String orderId, Restaurant restaurant, String deliveryAddress) {
         this.orderId = orderId;
@@ -54,6 +55,16 @@ public class Order {
 
     public String getDeliveryAddress() {
         return deliveryAddress;
+    }
+
+    public double getDeliveryDistanceKm() { return deliveryDistanceKm; }
+
+    public void setDeliveryDistanceKm(double deliveryDistanceKm) {
+        ensureModifiable();
+        if (deliveryDistanceKm < 0) {
+            throw new IllegalArgumentException("Delivery distance can not be negative.");
+        }
+        this.deliveryDistanceKm = deliveryDistanceKm;
     }
 
     public double calculateTotal() {
