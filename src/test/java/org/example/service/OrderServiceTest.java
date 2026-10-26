@@ -45,7 +45,7 @@ class OrderServiceTest {
 
         assertNotNull(order);
         assertEquals("ORD-001", order.getOrderId());
-        assertEquals(OrderStatus.pending, order.getStatus());
+        assertEquals(OrderStatus.PENDING, order.getStatus());
         assertEquals(20.0, order.calculateTotal());
     }
 
@@ -106,7 +106,7 @@ class OrderServiceTest {
         boolean isCancelled = orderService.cancelOrder(order);
 
         assertTrue(isCancelled);
-        assertEquals(OrderStatus.cancelled, order.getStatus());
+        assertEquals(OrderStatus.CANCELLED, order.getStatus());
     }
 
 
@@ -115,11 +115,12 @@ class OrderServiceTest {
         List<OrderItem> items = new ArrayList<>();
         items.add(new OrderItem(validItem, 2));
         Order order = orderService.placeOrder("ORD-007", restaurant, items, "Nablus - Rafidia", 10.0, validZones);
-        order.setStatus(OrderStatus.preparing);
+        order.changeStatus(OrderStatus.CONFIRMED);
+        order.changeStatus(OrderStatus.PREPARING);
 
         boolean isCancelled = orderService.cancelOrder(order);
         assertFalse(isCancelled);
-        assertEquals(OrderStatus.preparing, order.getStatus());
+        assertEquals(OrderStatus.PREPARING, order.getStatus());
     }
 
 

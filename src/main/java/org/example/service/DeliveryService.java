@@ -39,9 +39,9 @@ public class DeliveryService {
         if (selectedDriver == null) {
             return false;
         }
-
-        selectedDriver.setStatus(DriverStatus.BUSY);
         order.setAssignedDriver(selectedDriver);
+        selectedDriver.setStatus(DriverStatus.BUSY);
+
 
         if (notificationService != null) {
             notificationService.sendNotification("Order#" + order.getOrderId(), "Driver " + selectedDriver.getName() + " has been assigned.");
@@ -51,7 +51,7 @@ public class DeliveryService {
     }
 
     public void updateOrderStatus(Order order, OrderStatus newStatus) {
-        order.setStatus(newStatus);
+        order.changeStatus(newStatus);
 
         if (notificationService != null) {
             notificationService.sendNotification("Order#" + order.getOrderId(), "Order status changed to: " + newStatus);

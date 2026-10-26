@@ -11,16 +11,18 @@ public class Order {
     private OrderStatus status;
     private String deliveryAddress;
     private Driver assignedDriver;
+    private double deliveryDistanceKm;
 
     public Order(String orderId, Restaurant restaurant, String deliveryAddress) {
         this.orderId = orderId;
         this.restaurant = restaurant;
         this.deliveryAddress = deliveryAddress;
         this.items = new ArrayList<>();
-        this.status = OrderStatus.pending;
+        this.status = OrderStatus.PENDING;
     }
 
     public void addItem(OrderItem item) {
+        ensureModifiable();
         items.add(item);
     }
 
@@ -40,12 +42,29 @@ public class Order {
         return status;
     }
 
+    /*change this to changeStatus
     public void setStatus(OrderStatus status) {
         this.status = status;
+    }*/
+    public void changeStatus(OrderStatus newStatus) {
+        if (!status.canTransitionTo(newStatus)) {
+            throw new IllegalStateException("Invalid transition:"+status+" -> "+newStatus);
+        }
+        this.status = newStatus;
     }
 
     public String getDeliveryAddress() {
         return deliveryAddress;
+    }
+
+    public double getDeliveryDistanceKm() { return deliveryDistanceKm; }
+
+    public void setDeliveryDistanceKm(double deliveryDistanceKm) {
+        ensureModifiable();
+        if (deliveryDistanceKm < 0) {
+            throw new IllegalArgumentException("Delivery distance can not be negative.");
+        }
+        this.deliveryDistanceKm = deliveryDistanceKm;
     }
 
     public double calculateTotal() {
@@ -57,7 +76,16 @@ public class Order {
     }
 
     public Driver getAssignedDriver() { return assignedDriver; }
-    public void setAssignedDriver(Driver assignedDriver) { this.assignedDriver = assignedDriver; }
+    public void setAssignedDriver(Driver assignedDriver) {
+        ensureModifiable();
+        this.assignedDriver = assignedDriver;
+    }
+
+    private void ensureModifiable() {
+        if (status == OrderStatus.DELIVERED || status == OrderStatus.CANCELLED) {
+            throw new IllegalStateException("Delivered or cancelled orders cannot be modified");
+        }
+    }
 
 
 }

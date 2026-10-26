@@ -52,6 +52,15 @@ public class DeliveryServiceTest {
         assertFalse(result);
         assertNull(order.getAssignedDriver());
     }
+    @Test
+    public void testAssignDriverToCancelledOrder_ShouldThrowAndKeepDriverAvailable() {
+        order.changeStatus(OrderStatus.CANCELLED);
+        assertThrows(IllegalStateException.class,() -> deliveryService.assignDriverToOrder(order, drivers));
+
+        for (Driver d : drivers) {
+            assertEquals(DriverStatus.AVAILABLE, d.getStatus());
+        }
+    }
 
     @Test
     public void testFastestDriverStrategy() {
@@ -65,9 +74,9 @@ public class DeliveryServiceTest {
 
     @Test
     public void testUpdateOrderStatus() {
-        deliveryService.updateOrderStatus(order, OrderStatus.preparing);
+        deliveryService.updateOrderStatus(order, OrderStatus.CONFIRMED);
 
-        assertEquals(OrderStatus.preparing, order.getStatus());
+        assertEquals(OrderStatus.CONFIRMED, order.getStatus());
         assertTrue(mockNotificationService.wasMessageSent("Order status changed"));
     }
 }
