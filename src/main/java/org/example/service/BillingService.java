@@ -6,19 +6,27 @@ import org.example.Entities.Order;
 public class BillingService {
 
     private final DeliveryFeeStrategy feeStrategy;
+    private final PricingStrategy pricingStrategy;
 
     public BillingService(DeliveryFeeStrategy feeStrategy) {
+        this(feeStrategy, new NormalPricing());
+    }
+    public BillingService(DeliveryFeeStrategy feeStrategy, PricingStrategy pricingStrategy) {
         if (feeStrategy == null) { throw new IllegalArgumentException("Fee strategy can not be null"); }
+        if (pricingStrategy == null) { throw new IllegalArgumentException("Pricing strategy can not be null"); }
         this.feeStrategy = feeStrategy;
+        this.pricingStrategy = pricingStrategy;
     }
 
     public double calculateDeliveryFee(Order order) {
         if (order == null) { throw new IllegalArgumentException("Order can not be null."); }
-        return feeStrategy.calculateFee(order.getDeliveryDistanceKm());
+        double baseFee = feeStrategy.calculateFee(order.getDeliveryDistanceKm());
+        return pricingStrategy.adjustDeliveryFee(baseFee);
     }
 
     public Bill createBill(Order order) {
         double deliveryFee = calculateDeliveryFee(order);
-        return new Bill(order.getOrderId(), order.calculateTotal(), deliveryFee);
-    }
+        double itemsTotal = order.calculateTotal();
+        double discount = Math.max(0.0, Math.min(pricingStrategy.calculateDiscount(itemsTotal), itemsTotal));
+        return new Bill(order.getOrderId(), itemsTotal, discount, deliveryFee);    }
 }
