@@ -19,7 +19,7 @@ class CheckoutServiceTest {
         billingService = new BillingService(new DistanceBasedDeliveryFee(5.0, 1.0));
         checkoutService = new CheckoutService(billingService, paymentService);
 
-        order = new Order("ORD-1", new Restaurant("Rest1", true), "Rafidia");
+        order = new StandardOrder("ORD-1", new Restaurant("Rest1", true), "Rafidia");
         order.addItem(new OrderItem(new MenuItem("Pizza", 10.0, true), 3));
         order.setDeliveryDistanceKm(5);
     }
