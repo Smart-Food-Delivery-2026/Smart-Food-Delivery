@@ -1,6 +1,7 @@
 package org.example.service;
 
 import org.example.Entities.Bill;
+import org.example.Entities.ExpressOrder;
 import org.example.Entities.Order;
 
 public class BillingService {
@@ -19,9 +20,20 @@ public class BillingService {
     }
 
     public double calculateDeliveryFee(Order order) {
-        if (order == null) { throw new IllegalArgumentException("Order can not be null."); }
+        if (order == null) {
+            throw new IllegalArgumentException("Order can not be null.");
+        }
+
         double baseFee = feeStrategy.calculateFee(order.getDeliveryDistanceKm());
-        return pricingStrategy.adjustDeliveryFee(baseFee);
+
+        double adjustedFee = pricingStrategy.adjustDeliveryFee(baseFee);
+
+        if (order instanceof ExpressOrder) {
+            ExpressDeliveryPricing expressPricing = new ExpressDeliveryPricing();
+            adjustedFee = expressPricing.adjustDeliveryFee(adjustedFee);
+        }
+
+        return adjustedFee;
     }
 
     public Bill createBill(Order order) {

@@ -15,7 +15,7 @@ class BillingServiceTest {
     @BeforeEach
     void setUp() {
         billingService = new BillingService(new DistanceBasedDeliveryFee(5.0, 1.0));
-        order = new Order("ORD-1", new Restaurant("Rest1", true), "Rafidia");
+        order = new StandardOrder ("ORD-1", new Restaurant("Rest1", true), "Rafidia");
         order.addItem(new OrderItem(new MenuItem("Pizza", 10.0, true), 3));
         order.setDeliveryDistanceKm(5);
     }
@@ -75,10 +75,28 @@ class BillingServiceTest {
     }
 
     @Test
-    void expressPricing_ShouldAddExtraFee() {
-        BillingService service = new BillingService(new DistanceBasedDeliveryFee(5.0, 1.0), new ExpressDeliveryPricing());
-        assertEquals(13.0, service.calculateDeliveryFee(order), 0.001);
-        assertEquals(43.0, service.createBill(order).getFinalTotal(), 0.001);
+    void expressOrder_ShouldAutomaticallyAddExtraFee() {
+
+        Order expressOrder = new ExpressOrder(
+                "ORD-2",
+                new Restaurant("Rest1", true),
+                "Rafidia"
+        );
+
+        expressOrder.addItem(
+                new OrderItem(new MenuItem("Pizza", 10.0, true), 3)
+        );
+
+        expressOrder.setDeliveryDistanceKm(5);
+
+        BillingService service = new BillingService(
+                new DistanceBasedDeliveryFee(5.0, 1.0),
+                new NormalPricing()
+        );
+
+        assertEquals(13.0, service.calculateDeliveryFee(expressOrder), 0.001);
+
+        assertEquals(43.0, service.createBill(expressOrder).getFinalTotal(), 0.001);
     }
 
     @Test
@@ -115,5 +133,64 @@ class BillingServiceTest {
     void nullPricingStrategy_ShouldThrow() {
         assertThrows(IllegalArgumentException.class,
                 () -> new BillingService(new DistanceBasedDeliveryFee(5.0, 1.0), null));
+    }
+
+
+    @Test
+    void expressOrderDuringPeakHour_ShouldApplyBothFees() {
+
+        Order expressOrder = new ExpressOrder(
+                "ORD-3",
+                new Restaurant("Rest1", true),
+                "Rafidia"
+        );
+
+        expressOrder.addItem(
+                new OrderItem(new MenuItem("Pizza", 10.0, true), 3)
+        );
+
+        expressOrder.setDeliveryDistanceKm(5);
+
+        TimeProvider peakTime = mock(TimeProvider.class);
+
+        when(peakTime.now()).thenReturn(
+                LocalDateTime.of(2026, 5, 1, 13, 0)
+        );
+
+        BillingService service = new BillingService(
+                new DistanceBasedDeliveryFee(5.0, 1.0),
+                new PeakHourPricing(peakTime)
+        );
+
+        assertEquals(18.0, service.calculateDeliveryFee(expressOrder), 0.001);
+
+        assertEquals(48.0, service.createBill(expressOrder).getFinalTotal(), 0.001);
+    }
+
+
+    @Test
+    void standardAndExpressOrders_ShouldHaveDifferentDeliveryFees() {
+
+        Order standardOrder = new StandardOrder(
+                "ORD-1",
+                new Restaurant("Rest1", true),
+                "Rafidia"
+        );
+
+        Order expressOrder = new ExpressOrder(
+                "ORD-2",
+                new Restaurant("Rest1", true),
+                "Rafidia"
+        );
+
+        standardOrder.setDeliveryDistanceKm(5);
+        expressOrder.setDeliveryDistanceKm(5);
+
+        BillingService service = new BillingService(
+                new DistanceBasedDeliveryFee(5.0, 1.0)
+        );
+
+        assertEquals(10.0, service.calculateDeliveryFee(standardOrder), 0.001);
+        assertEquals(13.0, service.calculateDeliveryFee(expressOrder), 0.001);
     }
 }

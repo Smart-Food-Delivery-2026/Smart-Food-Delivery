@@ -10,7 +10,7 @@ class OrderTest {
 
     @BeforeEach
     void setUp() {
-        order = new Order("ORD-1", new Restaurant("Rest1", true), "Rafidia");
+        order = new StandardOrder("ORD-1", new Restaurant("Rest1", true), "Rafidia");
     }
 
     private void moveToDelivered(Order o) {

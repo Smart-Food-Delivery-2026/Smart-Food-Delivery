@@ -23,7 +23,7 @@ public class DeliveryServiceTest {
         deliveryService = new DeliveryService(nearestStrategy, mockNotificationService);
 
         Restaurant restaurant = new Restaurant("Rest1", true);
-        order = new Order("ORD-001", restaurant, "Rafidia");
+        order = new StandardOrder("ORD-001", restaurant, "Rafidia");
 
         drivers = new ArrayList<>();
         drivers.add(new Driver("D1", "Ahmad", 2.5, 4.5));

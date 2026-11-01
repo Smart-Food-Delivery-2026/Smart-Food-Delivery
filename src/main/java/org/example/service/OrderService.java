@@ -8,13 +8,21 @@ import org.example.Entities.Restaurant;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.example.Entities.OrderType;
+import org.example.Entities.StandardOrder;
+import org.example.Entities.ExpressOrder;
+import org.example.Entities.ScheduledOrder;
+
+import java.time.LocalDateTime;
+
 public class OrderService {
 
     private List<Order> orders = new ArrayList<>();
 
 
     public Order placeOrder(String orderId, Restaurant restaurant, List<OrderItem> items,
-                            String deliveryAddress, double minOrderValue, List<String> validDeliveryZones) {
+                            String deliveryAddress, double minOrderValue, List<String> validDeliveryZones
+                    ,OrderType orderType, LocalDateTime scheduledDeliveryTime) {
 
 
         if (restaurant == null || items == null || items.isEmpty()) {
@@ -42,7 +50,35 @@ public class OrderService {
         }
 
 
-        Order newOrder = new Order(orderId, restaurant, deliveryAddress);
+        if (orderType == null) {
+            throw new IllegalArgumentException("Order type cannot be null.");
+        }
+
+        Order newOrder;
+
+        switch (orderType) {
+
+            case STANDARD:
+                newOrder = new StandardOrder(
+                        orderId, restaurant, deliveryAddress);
+                break;
+
+            case EXPRESS:
+                newOrder = new ExpressOrder(
+                        orderId, restaurant, deliveryAddress);
+                break;
+
+            case SCHEDULED:
+                newOrder = new ScheduledOrder(
+                        orderId, restaurant, deliveryAddress,
+                        scheduledDeliveryTime);
+                break;
+
+            default:
+                throw new IllegalArgumentException("Invalid order type.");
+        }
+
+
         for (OrderItem item : items) {
             newOrder.addItem(item);
         }

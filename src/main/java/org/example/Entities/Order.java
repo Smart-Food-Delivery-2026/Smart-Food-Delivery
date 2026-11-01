@@ -3,7 +3,7 @@ package org.example.Entities;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Order {
+public abstract class Order {
 
     private String orderId;
     private Restaurant restaurant;
