@@ -1,6 +1,7 @@
 package org.example.Entities;
 
 public class Driver {
+    public static final double DEFAULT_SPEED_KMH = 30.0;
 
     private String id;
     private String name;
@@ -24,4 +25,7 @@ public class Driver {
     public void setDistanceToRestaurant(double distanceToRestaurant) { this.distanceToRestaurant = distanceToRestaurant; }
     public double getRating() { return rating; }
     public void setRating(double rating) { this.rating = rating; }
+
+    public String getVehicleType() { return "Generic"; }
+    public double getAverageSpeedKmh() { return DEFAULT_SPEED_KMH;  }
 }
