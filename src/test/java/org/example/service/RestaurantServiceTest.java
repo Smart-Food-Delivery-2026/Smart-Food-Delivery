@@ -66,5 +66,9 @@ class RestaurantServiceTest {
         List<MenuItem> menu = restaurantService.getAvailableMenu(null);
         assertTrue(menu.isEmpty());
     }
-
+    @Test
+    void testGetAvailableMenu() {
+        List<MenuItem> menu = restaurantService.getAvailableMenu(openRestaurant);
+        assertEquals(8.5, menu.get(0).getPrice(), 0.001);
+    }
 }
