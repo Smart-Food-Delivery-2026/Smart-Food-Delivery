@@ -13,6 +13,7 @@ public abstract class Order {
     private Driver assignedDriver;
     private double deliveryDistanceKm;
 
+    private List<OrderObserver> observers = new ArrayList<>();
     public Order(String orderId, Restaurant restaurant, String deliveryAddress) {
         this.orderId = orderId;
         this.restaurant = restaurant;
@@ -50,7 +51,12 @@ public abstract class Order {
         if (!status.canTransitionTo(newStatus)) {
             throw new IllegalStateException("Invalid transition:"+status+" -> "+newStatus);
         }
+        OrderStatus oldStatus = status;
         this.status = newStatus;
+
+        notifyObservers(
+                "Order status changed from " + oldStatus + " to " + newStatus
+        );
     }
 
     public String getDeliveryAddress() {
@@ -79,11 +85,43 @@ public abstract class Order {
     public void setAssignedDriver(Driver assignedDriver) {
         ensureModifiable();
         this.assignedDriver = assignedDriver;
+
+        if (assignedDriver != null)
+        {
+            notifyObservers(
+                    "Driver " + assignedDriver.getName() + " has been assigned."
+            );
+
+        }
+    }
+
+
+    public void notifyOrderPlaced() {
+        notifyObservers("Order placed.");
     }
 
     private void ensureModifiable() {
         if (status == OrderStatus.DELIVERED || status == OrderStatus.CANCELLED) {
             throw new IllegalStateException("Delivered or cancelled orders cannot be modified");
+        }
+    }
+
+
+
+
+    public void addObserver(OrderObserver observer) {
+        if (observer != null && !observers.contains(observer)) {
+            observers.add(observer);
+        }
+    }
+
+    public void removeObserver(OrderObserver observer) {
+        observers.remove(observer);
+    }
+
+    private void notifyObservers(String event) {
+        for (OrderObserver observer : observers) {
+            observer.update(this, event);
         }
     }
 

@@ -25,6 +25,9 @@ public class DeliveryServiceTest {
         Restaurant restaurant = new Restaurant("Rest1", true);
         order = new StandardOrder("ORD-001", restaurant, "Rafidia");
 
+        order.addObserver(
+                new CustomerObserver("customer@test.com", mockNotificationService)
+        );
         drivers = new ArrayList<>();
         drivers.add(new Driver("D1", "Ahmad", 2.5, 4.5));
         drivers.add(new Driver("D2", "Mohammad", 1.0, 4.8));

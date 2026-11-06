@@ -24,6 +24,7 @@ public class DeliveryService {
 
     public boolean assignDriverToOrder(Order order, List<Driver> allDrivers) {
         List<Driver> availableDrivers = new ArrayList<>();
+
         for (Driver driver : allDrivers) {
             if (driver.getStatus() == DriverStatus.AVAILABLE) {
                 availableDrivers.add(driver);
@@ -39,22 +40,14 @@ public class DeliveryService {
         if (selectedDriver == null) {
             return false;
         }
+
         order.setAssignedDriver(selectedDriver);
         selectedDriver.setStatus(DriverStatus.BUSY);
-
-
-        if (notificationService != null) {
-            notificationService.sendNotification("Order#" + order.getOrderId(), "Driver " + selectedDriver.getName() + " has been assigned.");
-        }
 
         return true;
     }
 
     public void updateOrderStatus(Order order, OrderStatus newStatus) {
         order.changeStatus(newStatus);
-
-        if (notificationService != null) {
-            notificationService.sendNotification("Order#" + order.getOrderId(), "Order status changed to: " + newStatus);
-        }
     }
 }
