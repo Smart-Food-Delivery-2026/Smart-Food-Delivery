@@ -1,17 +1,67 @@
 package org.example;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-public class Main {
-    static void main() {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        IO.println(String.format("Hello and welcome!"));
+import io.github.cdimascio.dotenv.Dotenv;
+import org.example.Entities.*;
+import org.example.service.*;
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            IO.println("i = " + i);
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        Dotenv dotenv = Dotenv.load();
+
+        String username = dotenv.get("EMAIL_USERNAME");
+        String password = dotenv.get("EMAIL_PASSWORD");
+
+        if (username == null || password == null ||
+                username.trim().isEmpty() || password.trim().isEmpty()) {
+            throw new IllegalStateException("Email credentials are missing.");
         }
+
+        NotificationService emailService =
+                new EmailService(username, password);
+
+        OrderService orderService =
+                new OrderService(emailService);
+
+        Restaurant restaurant =
+                new Restaurant("Test Restaurant", true);
+
+
+        MenuItem menuItem =
+                new MenuItem("Burger", 10.0, true);
+
+        restaurant.addMenuItem(menuItem);
+
+
+        List<OrderItem> items = new ArrayList<>();
+        items.add(new OrderItem(menuItem, 2));
+
+
+        List<String> validZones = new ArrayList<>();
+        validZones.add("Nablus - Rafidia");
+
+
+        Order order = orderService.placeOrder(
+                "EMAIL-001",
+                restaurant,
+                items,
+                "Nablus - Rafidia",
+                10.0,
+                validZones,
+                OrderType.STANDARD,
+                null,
+                "sondos.yaseen85@gmail.com"
+        );
+
+        System.out.println("Order created successfully!");
+        System.out.println("Order ID: " + order.getOrderId());
+        System.out.println("Total: " + order.calculateTotal());
+
+        order.changeStatus(OrderStatus.CONFIRMED);
     }
+
 }

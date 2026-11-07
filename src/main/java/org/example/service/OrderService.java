@@ -30,7 +30,6 @@ public class OrderService {
     }
 
 
-
     public Order placeOrder(String orderId, Restaurant restaurant, List<OrderItem> items,
                             String deliveryAddress, double minOrderValue,
                             List<String> validDeliveryZones, OrderType orderType,
@@ -43,7 +42,7 @@ public class OrderService {
 
     public Order placeOrder(String orderId, Restaurant restaurant, List<OrderItem> items,
                             String deliveryAddress, double minOrderValue, List<String> validDeliveryZones
-                    ,OrderType orderType, LocalDateTime scheduledDeliveryTime , String customerEmail) {
+            , OrderType orderType, LocalDateTime scheduledDeliveryTime, String customerEmail) {
 
 
         if (restaurant == null || items == null || items.isEmpty()) {
@@ -108,7 +107,6 @@ public class OrderService {
         if (newOrder.calculateTotal() < minOrderValue) {
             throw new IllegalArgumentException("Order total is below the minimum order value.");
         }
-
 
 
         orders.add(newOrder);
