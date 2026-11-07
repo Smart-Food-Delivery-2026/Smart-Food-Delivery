@@ -10,10 +10,9 @@ public class FastestDriverStrategy implements DriverSelectionStrategy {
             return null;
         }
 
-        // نفترض هنا أن الأسرع هو صاحب أعلى تقييم أو أفضل أداء
         Driver fastest = availableDrivers.get(0);
         for (Driver driver : availableDrivers) {
-            if (driver.getRating() > fastest.getRating()) {
+            if (driver.getEstimatedArrivalMinutes() < fastest.getEstimatedArrivalMinutes()) {
                 fastest = driver;
             }
         }

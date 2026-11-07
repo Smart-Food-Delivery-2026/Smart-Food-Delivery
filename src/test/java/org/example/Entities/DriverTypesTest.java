@@ -72,4 +72,19 @@ class DriverTypesTest {
         assertEquals(45.0, drivers.get(3).getAverageSpeedKmh(), 0.001);
 
     }
+
+    @Test
+    void estimatedArrival_ShouldDependOnDistanceAndSpeed() {
+        assertEquals(5.0, new Driver("D1", "Sami", 2.5, 4.0).getEstimatedArrivalMinutes(), 0.001);
+        assertEquals(12.0, new BicycleDriver("B1", "Ali", 3.0, 4.0).getEstimatedArrivalMinutes(), 0.001);
+        assertEquals(6.0, new CarDriver("C1", "Nour", 5.0, 4.0).getEstimatedArrivalMinutes(), 0.001);
+    }
+
+    @Test
+    void atTheSameDistance_FasterVehicleShouldArriveSooner() {
+        Driver bicycle = new BicycleDriver("B1", "Ali", 6.0, 4.0);
+        Driver motorcycle = new MotorcycleDriver("M1", "Omar", 6.0, 4.0);
+
+        assertTrue(motorcycle.getEstimatedArrivalMinutes() < bicycle.getEstimatedArrivalMinutes());
+    }
 }

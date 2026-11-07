@@ -29,6 +29,8 @@ public class Driver {
     public String getVehicleType() { return "Generic"; }
     public double getAverageSpeedKmh() { return DEFAULT_SPEED_KMH;  }
 
+    public double getEstimatedArrivalMinutes() {return distanceToRestaurant / getAverageSpeedKmh() * 60.0;}
+
     public boolean canDeliver(Order order) {
         if (order == null) { return false; }
         return canHandle(order.getDeliveryDistanceKm(), TotalQuantity(order));

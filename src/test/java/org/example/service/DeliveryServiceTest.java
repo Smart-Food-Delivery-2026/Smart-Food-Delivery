@@ -16,6 +16,13 @@ public class DeliveryServiceTest {
     private Order order;
     private List<Driver> drivers;
 
+    private List<Driver> mixedDrivers() {
+        List<Driver> list = new ArrayList<>();
+        list.add(new BicycleDriver("B1", "Ali", 3.0, 4.0));
+        list.add(new CarDriver("C1", "Nour", 5.0, 4.0));
+        return list;
+    }
+
     @BeforeEach
     public void setUp() {
         mockNotificationService = new MockNotificationService();
@@ -66,20 +73,41 @@ public class DeliveryServiceTest {
     }
 
     @Test
-    public void testFastestDriverStrategy() {
-        deliveryService.setSelectionStrategy(new FastestDriverStrategy());
-
-        boolean result = deliveryService.assignDriverToOrder(order, drivers);
-
-        assertTrue(result);
-        assertEquals("D2", order.getAssignedDriver().getId());
-    }
-
-    @Test
     public void testUpdateOrderStatus() {
         deliveryService.updateOrderStatus(order, OrderStatus.CONFIRMED);
 
         assertEquals(OrderStatus.CONFIRMED, order.getStatus());
         assertTrue(mockNotificationService.wasMessageSent("Order status changed"));
+    }
+
+    @Test
+    public void testFastestDriverStrategy() {
+        deliveryService.setSelectionStrategy(new FastestDriverStrategy());
+
+        boolean result = deliveryService.assignDriverToOrder(order, mixedDrivers());
+
+        assertTrue(result);
+        assertEquals("C1", order.getAssignedDriver().getId());
+    }
+
+    @Test
+    public void testCorrectStrategyIsApplied() {
+        Order nearestOrder = new StandardOrder("ORD-A", new Restaurant("Rest1", true), "Rafidia");
+        Order fastestOrder = new StandardOrder("ORD-B", new Restaurant("Rest1", true), "Rafidia");
+
+        deliveryService.setSelectionStrategy(new NearestDriverStrategy());
+        deliveryService.assignDriverToOrder(nearestOrder, mixedDrivers());
+
+        deliveryService.setSelectionStrategy(new FastestDriverStrategy());
+        deliveryService.assignDriverToOrder(fastestOrder, mixedDrivers());
+
+        assertEquals("B1", nearestOrder.getAssignedDriver().getId());
+        assertEquals("C1", fastestOrder.getAssignedDriver().getId());
+    }
+
+    @Test
+    public void testAssignDriverWithEmptyDriverList() {
+        assertFalse(deliveryService.assignDriverToOrder(order, new ArrayList<>()));
+        assertNull(order.getAssignedDriver());
     }
 }
