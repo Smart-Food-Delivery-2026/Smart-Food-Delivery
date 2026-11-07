@@ -10,6 +10,10 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 class OrderServiceTest {
 
@@ -172,5 +176,38 @@ class OrderServiceTest {
         ScheduledOrder scheduledOrder = (ScheduledOrder) order;
 
         assertEquals(deliveryTime, scheduledOrder.getScheduledDeliveryTime());
+
+    }
+
+
+
+    @Test
+    void testPlaceOrder_ShouldNotifyCustomerUsingMockito() {
+
+        NotificationService notification = mock(NotificationService.class);
+
+        OrderService service = new OrderService(notification);
+
+        List<OrderItem> items = new ArrayList<>();
+        items.add(new OrderItem(validItem, 2));
+
+        Order order = service.placeOrder(
+                "ORD-010",
+                restaurant,
+                items,
+                "Nablus - Rafidia",
+                15.0,
+                validZones,
+                OrderType.STANDARD,
+                null,
+                "customer@email.com"
+        );
+
+        assertNotNull(order);
+
+        verify(notification).sendNotification(
+                eq("customer@email.com"),
+                contains("Order placed")
+        );
     }
 }

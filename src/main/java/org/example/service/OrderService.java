@@ -19,10 +19,31 @@ public class OrderService {
 
     private List<Order> orders = new ArrayList<>();
 
+    private NotificationService notificationService;
+
+    public OrderService() {
+        this.notificationService = null;
+    }
+
+    public OrderService(NotificationService notificationService) {
+        this.notificationService = notificationService;
+    }
+
+
+
+    public Order placeOrder(String orderId, Restaurant restaurant, List<OrderItem> items,
+                            String deliveryAddress, double minOrderValue,
+                            List<String> validDeliveryZones, OrderType orderType,
+                            LocalDateTime scheduledDeliveryTime) {
+
+        return placeOrder(orderId, restaurant, items, deliveryAddress,
+                minOrderValue, validDeliveryZones, orderType,
+                scheduledDeliveryTime, null);
+    }
 
     public Order placeOrder(String orderId, Restaurant restaurant, List<OrderItem> items,
                             String deliveryAddress, double minOrderValue, List<String> validDeliveryZones
-                    ,OrderType orderType, LocalDateTime scheduledDeliveryTime) {
+                    ,OrderType orderType, LocalDateTime scheduledDeliveryTime , String customerEmail) {
 
 
         if (restaurant == null || items == null || items.isEmpty()) {
@@ -91,6 +112,17 @@ public class OrderService {
 
 
         orders.add(newOrder);
+
+        if (notificationService != null &&
+                customerEmail != null &&
+                !customerEmail.trim().isEmpty()) {
+
+            newOrder.addObserver(
+                    new CustomerObserver(customerEmail, notificationService)
+            );
+
+            newOrder.notifyOrderPlaced();
+        }
 
         return newOrder;
     }
