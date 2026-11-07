@@ -28,4 +28,17 @@ public class Driver {
 
     public String getVehicleType() { return "Generic"; }
     public double getAverageSpeedKmh() { return DEFAULT_SPEED_KMH;  }
+
+    public boolean canDeliver(Order order) {
+        if (order == null) { return false; }
+        return canHandle(order.getDeliveryDistanceKm(), TotalQuantity(order));
+    }
+
+    protected boolean canHandle(double deliveryDistanceKm, int itemCount) { return true; }
+
+    private int TotalQuantity(Order order) {
+        int total = 0;
+        for (OrderItem item : order.getItems()) { total =total+ item.getQuantity(); }
+        return total;
+    }
 }

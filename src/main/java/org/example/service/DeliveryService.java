@@ -25,8 +25,8 @@ public class DeliveryService {
     public boolean assignDriverToOrder(Order order, List<Driver> allDrivers) {
         List<Driver> availableDrivers = new ArrayList<>();
 
-        for (Driver driver : allDrivers) {
-            if (driver.getStatus() == DriverStatus.AVAILABLE) {
+        for (Driver driver : allDrivers ) {
+            if (driver.getStatus() == DriverStatus.AVAILABLE && driver.canDeliver(order)) {
                 availableDrivers.add(driver);
             }
         }
