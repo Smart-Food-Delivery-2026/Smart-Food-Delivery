@@ -30,19 +30,28 @@ public class OrderService {
     }
 
 
-    public Order placeOrder(String orderId, Restaurant restaurant, List<OrderItem> items,
-                            String deliveryAddress, double minOrderValue,
-                            List<String> validDeliveryZones, OrderType orderType,
-                            LocalDateTime scheduledDeliveryTime) {
 
-        return placeOrder(orderId, restaurant, items, deliveryAddress,
-                minOrderValue, validDeliveryZones, orderType,
-                scheduledDeliveryTime, null);
+    public Order placeOrder(String orderId,
+                            Restaurant restaurant,
+                            List<OrderItem> items,
+                            double minOrderValue,
+                            DeliveryDetails details) {
+
+        return placeOrder(orderId, restaurant, items,
+                minOrderValue, details, null);
     }
 
-    public Order placeOrder(String orderId, Restaurant restaurant, List<OrderItem> items,
-                            String deliveryAddress, double minOrderValue, List<String> validDeliveryZones
-            , OrderType orderType, LocalDateTime scheduledDeliveryTime, String customerEmail) {
+    public Order placeOrder(String orderId,
+                            Restaurant restaurant,
+                            List<OrderItem> items,
+                            double minOrderValue,
+                            DeliveryDetails details,
+                            String customerEmail) {
+
+        String deliveryAddress = details.getDeliveryAddress();
+        List<String> validDeliveryZones = details.getValidDeliveryZones();
+        OrderType orderType = details.getOrderType();
+        LocalDateTime scheduledDeliveryTime = details.getScheduledDeliveryTime();
 
 
         if (restaurant == null || items == null || items.isEmpty()) {
@@ -60,14 +69,7 @@ public class OrderService {
         }
 
 
-        for (OrderItem item : items) {
-            if (item.getQuantity() <= 0) {
-                throw new IllegalArgumentException("Invalid item quantity.");
-            }
-            if (item.getMenuItem() == null || !item.getMenuItem().isAvailable()) {
-                throw new IllegalArgumentException("Order contains unavailable items.");
-            }
-        }
+        validateOrderItems(items);
 
 
         if (orderType == null) {
@@ -109,6 +111,7 @@ public class OrderService {
         }
 
 
+
         orders.add(newOrder);
 
         if (notificationService != null &&
@@ -140,6 +143,20 @@ public class OrderService {
 
         return false;
     }
+
+
+    private void validateOrderItems(List<OrderItem> items) {
+        for (OrderItem item : items) {
+            if (item.getQuantity() <= 0) {
+                throw new IllegalArgumentException("Invalid item quantity.");
+            }
+
+            if (item.getMenuItem() == null || !item.getMenuItem().isAvailable()) {
+                throw new IllegalArgumentException("Order contains unavailable items.");
+            }
+        }
+    }
+
 
     public List<Order> getOrders() {
         return orders;

@@ -33,12 +33,12 @@ public class Driver {
 
     public boolean canDeliver(Order order) {
         if (order == null) { return false; }
-        return canHandle(order.getDeliveryDistanceKm(), TotalQuantity(order));
+        return canHandle(order.getDeliveryDistanceKm(), totalQuantity(order));
     }
 
     protected boolean canHandle(double deliveryDistanceKm, int itemCount) { return true; }
 
-    private int TotalQuantity(Order order) {
+    private int totalQuantity(Order order) {
         int total = 0;
         for (OrderItem item : order.getItems()) { total =total+ item.getQuantity(); }
         return total;

@@ -131,8 +131,11 @@ class BillingServiceTest {
 
     @Test
     void nullPricingStrategy_ShouldThrow() {
+        DistanceBasedDeliveryFee deliveryFee =
+                new DistanceBasedDeliveryFee(5.0, 1.0);
+
         assertThrows(IllegalArgumentException.class,
-                () -> new BillingService(new DistanceBasedDeliveryFee(5.0, 1.0), null));
+                () -> new BillingService(deliveryFee, null));
     }
 
 
