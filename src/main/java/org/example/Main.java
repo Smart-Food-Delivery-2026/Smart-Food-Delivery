@@ -44,16 +44,18 @@ public class Main {
         List<String> validZones = new ArrayList<>();
         validZones.add("Nablus - Rafidia");
 
-
+        DeliveryDetails details = new DeliveryDetails(
+                "Nablus - Rafidia",
+                validZones,
+                OrderType.STANDARD,
+                null
+        );
         Order order = orderService.placeOrder(
                 "EMAIL-001",
                 restaurant,
                 items,
-                "Nablus - Rafidia",
                 10.0,
-                validZones,
-                OrderType.STANDARD,
-                null,
+                details,
                 "sondos.yaseen85@gmail.com"
         );
 

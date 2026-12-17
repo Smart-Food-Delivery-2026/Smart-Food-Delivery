@@ -38,15 +38,19 @@ class OrderEmailNotificationTest {
 
 
 
+        DeliveryDetails details = new DeliveryDetails(
+                "Nablus - Rafidia",
+                validZones,
+                OrderType.STANDARD,
+                null
+        );
+
         orderService.placeOrder(
                 "TEST-001",
                 restaurant,
                 items,
-                "Nablus - Rafidia",
                 10.0,
-                validZones,
-                OrderType.STANDARD,
-                null,
+                details,
                 customerEmail
         );
 
