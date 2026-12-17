@@ -61,14 +61,7 @@ public class OrderService {
         }
 
 
-        for (OrderItem item : items) {
-            if (item.getQuantity() <= 0) {
-                throw new IllegalArgumentException("Invalid item quantity.");
-            }
-            if (item.getMenuItem() == null || !item.getMenuItem().isAvailable()) {
-                throw new IllegalArgumentException("Order contains unavailable items.");
-            }
-        }
+        validateOrderItems(items);
 
 
         if (orderType == null) {
@@ -142,6 +135,20 @@ public class OrderService {
 
         return false;
     }
+
+
+    private void validateOrderItems(List<OrderItem> items) {
+        for (OrderItem item : items) {
+            if (item.getQuantity() <= 0) {
+                throw new IllegalArgumentException("Invalid item quantity.");
+            }
+
+            if (item.getMenuItem() == null || !item.getMenuItem().isAvailable()) {
+                throw new IllegalArgumentException("Order contains unavailable items.");
+            }
+        }
+    }
+
 
     public List<Order> getOrders() {
         return orders;
