@@ -34,7 +34,8 @@ class OrderServiceTest {
         restaurant.addMenuItem(validItem);
         restaurant.addMenuItem(unavailableItem);
 
-        validZones = Arrays.asList("Nablus - Rafidia", "Nablus - City Center");
+        validZones = Arrays.asList(
+                "Nablus - Rafidia", "Nablus - City Center");
     }
 
     @Test
@@ -45,11 +46,13 @@ class OrderServiceTest {
         String address = "Nablus - Rafidia";
         double minOrderValue = 15.0;
 
+        DeliveryDetails details = new DeliveryDetails(
+                address, validZones, OrderType.STANDARD, null);
 
         Order order = orderService.placeOrder(
-                "ORD-001", restaurant, items, address, minOrderValue, validZones,
-                OrderType.STANDARD, null
+                "ORD-001", restaurant, items, minOrderValue, details
         );
+
         assertNotNull(order);
         assertEquals("ORD-001", order.getOrderId());
         assertEquals(OrderStatus.PENDING, order.getStatus());
@@ -62,8 +65,12 @@ class OrderServiceTest {
         List<OrderItem> emptyItems = new ArrayList<>();
         String address = "Nablus - Rafidia";
 
+        DeliveryDetails details = new DeliveryDetails(
+                address, validZones, OrderType.STANDARD, null);
+
         assertThrows(IllegalArgumentException.class, () -> {
-            orderService.placeOrder("ORD-002", restaurant, emptyItems, address, 10.0, validZones ,OrderType.STANDARD, null);
+            orderService.placeOrder(
+                    "ORD-002", restaurant, emptyItems, 10.0, details);
         });
     }
 
@@ -74,12 +81,14 @@ class OrderServiceTest {
         items.add(new OrderItem(unavailableItem, 1));
         String address = "Nablus - Rafidia";
 
+        DeliveryDetails details = new DeliveryDetails(
+                address, validZones, OrderType.STANDARD, null);
+
         assertThrows(IllegalArgumentException.class, () -> {
-            orderService.placeOrder("ORD-003", restaurant, items, address, 5.0, validZones,OrderType.STANDARD, null);
+            orderService.placeOrder(
+                    "ORD-003", restaurant, items, 5.0, details);
         });
     }
-
-
 
     @Test
     void testPlaceOrder_BelowMinimumValue_ShouldThrowException() {
@@ -89,26 +98,42 @@ class OrderServiceTest {
         String address = "Nablus - Rafidia";
         double minOrderValue = 25.0;
 
+        DeliveryDetails details = new DeliveryDetails(
+                address, validZones, OrderType.STANDARD, null);
+
         assertThrows(IllegalArgumentException.class, () -> {
-            orderService.placeOrder("ORD-004", restaurant, items, address, minOrderValue, validZones,OrderType.STANDARD, null);
+            orderService.placeOrder(
+                    "ORD-004", restaurant, items, minOrderValue, details);
         });
     }
 
     @Test
     void testPlaceOrder_InvalidDeliveryZone_ShouldThrowException() {
+
         List<OrderItem> items = new ArrayList<>();
         items.add(new OrderItem(validItem, 2));
         String invalidAddress = "Outside Zone Area";
 
+        DeliveryDetails details = new DeliveryDetails(
+                invalidAddress, validZones, OrderType.STANDARD, null);
+
         assertThrows(IllegalArgumentException.class, () -> {
-            orderService.placeOrder("ORD-005", restaurant, items, invalidAddress, 10.0, validZones,OrderType.STANDARD, null);
+            orderService.placeOrder(
+                    "ORD-005", restaurant, items, 10.0, details);
         });
     }
+
     @Test
     void testCancelOrder_PendingOrder_ShouldSucceed() {
+
         List<OrderItem> items = new ArrayList<>();
         items.add(new OrderItem(validItem, 2));
-        Order order = orderService.placeOrder("ORD-006", restaurant, items, "Nablus - Rafidia", 10.0, validZones,OrderType.STANDARD, null);
+
+        DeliveryDetails details = new DeliveryDetails(
+                "Nablus - Rafidia", validZones, OrderType.STANDARD, null);
+
+        Order order = orderService.placeOrder(
+                "ORD-006", restaurant, items, 10.0, details);
 
         boolean isCancelled = orderService.cancelOrder(order);
 
@@ -116,16 +141,23 @@ class OrderServiceTest {
         assertEquals(OrderStatus.CANCELLED, order.getStatus());
     }
 
-
     @Test
     void testCancelOrder_PreparingOrder_ShouldFail() {
+
         List<OrderItem> items = new ArrayList<>();
         items.add(new OrderItem(validItem, 2));
-        Order order = orderService.placeOrder("ORD-007", restaurant, items, "Nablus - Rafidia", 10.0, validZones,OrderType.STANDARD, null);
+
+        DeliveryDetails details = new DeliveryDetails(
+                "Nablus - Rafidia", validZones, OrderType.STANDARD, null);
+
+        Order order = orderService.placeOrder(
+                "ORD-007", restaurant, items, 10.0, details);
+
         order.changeStatus(OrderStatus.CONFIRMED);
         order.changeStatus(OrderStatus.PREPARING);
 
         boolean isCancelled = orderService.cancelOrder(order);
+
         assertFalse(isCancelled);
         assertEquals(OrderStatus.PREPARING, order.getStatus());
     }
@@ -136,16 +168,11 @@ class OrderServiceTest {
         List<OrderItem> items = new ArrayList<>();
         items.add(new OrderItem(validItem, 2));
 
+        DeliveryDetails details = new DeliveryDetails(
+                "Nablus - Rafidia", validZones, OrderType.EXPRESS, null);
+
         Order order = orderService.placeOrder(
-                "ORD-008",
-                restaurant,
-                items,
-                "Nablus - Rafidia",
-                10.0,
-                validZones,
-                OrderType.EXPRESS,
-                null
-        );
+                "ORD-008", restaurant, items, 10.0, details);
 
         assertNotNull(order);
         assertTrue(order instanceof ExpressOrder);
@@ -159,27 +186,21 @@ class OrderServiceTest {
 
         LocalDateTime deliveryTime = LocalDateTime.now().plusDays(1);
 
+        DeliveryDetails details = new DeliveryDetails(
+                "Nablus - Rafidia", validZones,
+                OrderType.SCHEDULED, deliveryTime);
+
         Order order = orderService.placeOrder(
-                "ORD-009",
-                restaurant,
-                items,
-                "Nablus - Rafidia",
-                10.0,
-                validZones,
-                OrderType.SCHEDULED,
-                deliveryTime
-        );
+                "ORD-009", restaurant, items, 10.0, details);
 
         assertNotNull(order);
         assertTrue(order instanceof ScheduledOrder);
 
         ScheduledOrder scheduledOrder = (ScheduledOrder) order;
 
-        assertEquals(deliveryTime, scheduledOrder.getScheduledDeliveryTime());
-
+        assertEquals(deliveryTime,
+                scheduledOrder.getScheduledDeliveryTime());
     }
-
-
 
     @Test
     void testPlaceOrder_ShouldNotifyCustomerUsingMockito() {
@@ -191,17 +212,12 @@ class OrderServiceTest {
         List<OrderItem> items = new ArrayList<>();
         items.add(new OrderItem(validItem, 2));
 
+        DeliveryDetails details = new DeliveryDetails(
+                "Nablus - Rafidia", validZones, OrderType.STANDARD, null);
+
         Order order = service.placeOrder(
-                "ORD-010",
-                restaurant,
-                items,
-                "Nablus - Rafidia",
-                15.0,
-                validZones,
-                OrderType.STANDARD,
-                null,
-                "customer@email.com"
-        );
+                "ORD-010", restaurant, items, 15.0,
+                details, "customer@email.com");
 
         assertNotNull(order);
 

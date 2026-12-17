@@ -31,19 +31,27 @@ public class OrderService {
 
 
 
-    public Order placeOrder(String orderId, Restaurant restaurant, List<OrderItem> items,
-                            String deliveryAddress, double minOrderValue,
-                            List<String> validDeliveryZones, OrderType orderType,
-                            LocalDateTime scheduledDeliveryTime) {
+    public Order placeOrder(String orderId,
+                            Restaurant restaurant,
+                            List<OrderItem> items,
+                            double minOrderValue,
+                            DeliveryDetails details) {
 
-        return placeOrder(orderId, restaurant, items, deliveryAddress,
-                minOrderValue, validDeliveryZones, orderType,
-                scheduledDeliveryTime, null);
+        return placeOrder(orderId, restaurant, items,
+                minOrderValue, details, null);
     }
 
-    public Order placeOrder(String orderId, Restaurant restaurant, List<OrderItem> items,
-                            String deliveryAddress, double minOrderValue, List<String> validDeliveryZones
-                    ,OrderType orderType, LocalDateTime scheduledDeliveryTime , String customerEmail) {
+    public Order placeOrder(String orderId,
+                            Restaurant restaurant,
+                            List<OrderItem> items,
+                            double minOrderValue,
+                            DeliveryDetails details,
+                            String customerEmail) {
+
+        String deliveryAddress = details.getDeliveryAddress();
+        List<String> validDeliveryZones = details.getValidDeliveryZones();
+        OrderType orderType = details.getOrderType();
+        LocalDateTime scheduledDeliveryTime = details.getScheduledDeliveryTime();
 
 
         if (restaurant == null || items == null || items.isEmpty()) {
